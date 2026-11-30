@@ -1,4 +1,4 @@
-package com.example.demo;
+package ru.etu.schedulebot;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
