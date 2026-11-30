@@ -1,0 +1,15 @@
+telegram:
+  botName: ${BOT_NAME:etu_schedule_bot}
+  token: ${BOT_TOKEN}
+
+etu:
+  api:
+    base-url: https://digital.etu.ru/api/mobile
+    connect-timeout: 5000
+    read-timeout: 10000
+
+spring:
+  cache:
+    type: caffeine
+    caffeine:
+      spec: maximumSize=500,expireAfterWrite=30m
