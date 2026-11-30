@@ -38,8 +38,8 @@ public class ScheduleBot extends TelegramLongPollingBot {
         }
         long chatId = update.getMessage().getChatId();
         String text = update.getMessage().getText();
-//        String response = dispatcher.dispatch(chatId, text);
-//        send(chatId, response);
+        String response = dispatcher.dispatch(chatId, text);
+        send(chatId, response);
     }
 
     private void send(long chatId, String text) {
