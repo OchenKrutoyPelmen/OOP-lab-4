@@ -17,18 +17,34 @@ public class DayScheduleCommand {
     public String execute(String dayStr, String weekType, String group) {
         DayOfWeek day = DayOfWeek.valueOf(dayStr.toUpperCase());
         List<Lesson> lessons = scheduleService.getLessonsByDay(group, day, weekType);
-        return format(lessons, day + " (" + weekType + ")");
-    }
 
-    private String format(List<Lesson> lessons, String title) {
+        String russianDay = getRussianDay(day);
+        String russianWeek = weekType.equalsIgnoreCase("even") ? "четная" : "нечетная";
+
         if (lessons.isEmpty()) {
-            return "На " + title + " занятий нет.";
+            return "На " + russianDay + " (" + russianWeek + " неделя) занятий нет.";
         }
-        StringBuilder sb = new StringBuilder("Расписание на " + title + ":\n\n");
+
+        StringBuilder sb = new StringBuilder("Расписание на " + russianDay + " (" + russianWeek + " неделя):\n\n");
         for (Lesson l : lessons) {
-            sb.append(l.getTime()).append(" — ").append(l.getSubject())
-                    .append(" (").append(l.getLocation()).append(")\n");
+            sb.append(l.getTime()).append(" — ").append(l.getSubject());
+            if (l.getLocation() != null && !l.getLocation().isEmpty()) {
+                sb.append(" (").append(l.getLocation()).append(")");
+            }
+            sb.append("\n");
         }
         return sb.toString();
+    }
+
+    private String getRussianDay(DayOfWeek day) {
+        return switch (day) {
+            case MONDAY -> "Понедельник";
+            case TUESDAY -> "Вторник";
+            case WEDNESDAY -> "Среда";
+            case THURSDAY -> "Четверг";
+            case FRIDAY -> "Пятница";
+            case SATURDAY -> "Суббота";
+            case SUNDAY -> "Воскресенье";
+        };
     }
 }

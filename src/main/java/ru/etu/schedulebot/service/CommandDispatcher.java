@@ -25,10 +25,10 @@ public class CommandDispatcher {
             return switch (command) {
                 case "/start" -> "Привет! Я бот расписания ЛЭТИ.\n" +
                         "Доступные команды:\n" +
-                        "near_lesson <группа>\n" +
-                        "day <monday|...> <even|odd> <группа>\n" +
-                        "tomorrow <группа>\n" +
-                        "all <even|odd> <группа>";
+                        "near_lesson <номер_группы>\n" +
+                        "day <monday|...|sunday> <even|odd> <номер_группы>\n" +
+                        "tomorrow <номер_группы>\n" +
+                        "all <even|odd> <номер_группы>";
                 case "near_lesson" -> {
                     requireArgs(parts, 2);
                     yield nearLesson.execute(parts[1]);

@@ -7,10 +7,7 @@ import ru.etu.schedulebot.service.ScheduleService;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.LocalTime;
-import java.util.Comparator;
 import java.util.List;
-import java.util.Optional;
 
 @Component
 @RequiredArgsConstructor
@@ -19,19 +16,42 @@ public class NearLessonCommand {
     private final ScheduleService scheduleService;
 
     public String execute(String group) {
-        LocalDate today = LocalDate.now();
-        List<Lesson> lessons = scheduleService.getLessons(group, today, today.plusDays(7));
+        List<Lesson> lessons = scheduleService.getLessons(group, LocalDate.now(), LocalDate.now().plusDays(7));
+
+        if (lessons.isEmpty()) {
+            return "Для группы " + group + " нет данных в файле.";
+        }
+
         LocalDateTime now = LocalDateTime.now();
+        LocalDateTime nearestDateTime = null;
+        Lesson nearestLesson = null;
 
-        Optional<Lesson> nearest = lessons.stream()
-                .filter(l -> l.getDateTime().isAfter(now))
-                .min(Comparator.comparing(Lesson::getDateTime));
+        for (Lesson lesson : lessons) {
+            LocalDate date = now.toLocalDate();
+            while (date.getDayOfWeek() != lesson.getDayOfWeek()) {
+                date = date.plusDays(1);
+            }
 
-        if (nearest.isEmpty()) {
+            LocalDateTime lessonDateTime = LocalDateTime.of(date, lesson.getStartTime());
+            if (lessonDateTime.isBefore(now)) {
+                lessonDateTime = lessonDateTime.plusWeeks(1);
+            }
+
+            if (nearestDateTime == null || lessonDateTime.isBefore(nearestDateTime)) {
+                nearestDateTime = lessonDateTime;
+                nearestLesson = lesson;
+            }
+        }
+
+        if (nearestLesson == null) {
             return "В ближайшие 7 дней занятий не найдено.";
         }
-        Lesson l = nearest.get();
-        return String.format("Ближайшее занятие:\n%s — %s\nАудитория: %s\nПреподаватель: %s",
-                l.getDateTime().toLocalDate(), l.getSubject(), l.getLocation(), l.getLecturer());
+
+        return String.format("Ближайшее занятие:\nДата: %s\nВремя: %s\nПредмет: %s\nАудитория: %s\nПреподаватель: %s",
+                nearestDateTime.toLocalDate(),
+                nearestLesson.getTime(),
+                nearestLesson.getSubject(),
+                nearestLesson.getLocation().isEmpty() ? "не указана" : nearestLesson.getLocation(),
+                nearestLesson.getLecturer().isEmpty() ? "не указан" : nearestLesson.getLecturer());
     }
 }
