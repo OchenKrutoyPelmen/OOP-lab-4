@@ -8,24 +8,21 @@ import lombok.Data;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class LessonDto {
 
-    @JsonProperty("subject")
+    @JsonProperty("name")
     private String subject;
 
-    @JsonProperty("day_of_week")
-    private String dayOfWeek;
+    @JsonProperty("start_time")
+    private String startTime;
 
-    @JsonProperty("start_at")
-    private String startAt;
+    @JsonProperty("end_time")
+    private String endTime;
 
-    @JsonProperty("end_at")
-    private String endAt;
+    @JsonProperty("room")
+    private String room;
 
-    @JsonProperty("location")
-    private String location;
+    @JsonProperty("teacher")
+    private String teacher;
 
-    @JsonProperty("lecturer")
-    private String lecturer;
-
-    @JsonProperty("week_type")
-    private String weekType;
+    @JsonProperty("week")
+    private String week;
 }
