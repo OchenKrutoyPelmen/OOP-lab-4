@@ -5,13 +5,9 @@ import org.springframework.stereotype.Service;
 import org.telegram.telegrambots.bots.TelegramLongPollingBot;
 import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
 import org.telegram.telegrambots.meta.api.objects.Update;
-import org.telegram.telegrambots.meta.api.objects.replykeyboard.ReplyKeyboardMarkup;
-import org.telegram.telegrambots.meta.api.objects.replykeyboard.buttons.KeyboardRow;
 import org.telegram.telegrambots.meta.exceptions.TelegramApiException;
+import ru.etu.schedulebot.model.BotResponse;
 import ru.etu.schedulebot.service.CommandDispatcher;
-
-import java.util.ArrayList;
-import java.util.List;
 
 @Service
 public class ScheduleBot extends TelegramLongPollingBot {
@@ -40,37 +36,21 @@ public class ScheduleBot extends TelegramLongPollingBot {
 
         long chatId = update.getMessage().getChatId();
         String text = update.getMessage().getText();
-        String response = dispatcher.dispatch(chatId, text);
+
+        BotResponse response = dispatcher.dispatch(chatId, text);
 
         SendMessage message = new SendMessage();
         message.setChatId(String.valueOf(chatId));
-        message.setText(response);
-        message.setReplyMarkup(getReplyMarkup());
+        message.setText(response.text());
+
+        if (response.keyboard() != null) {
+            message.setReplyMarkup(response.keyboard());
+        }
 
         try {
             execute(message);
         } catch (TelegramApiException e) {
             e.printStackTrace();
         }
-    }
-
-    private ReplyKeyboardMarkup getReplyMarkup() {
-        ReplyKeyboardMarkup markup = new ReplyKeyboardMarkup();
-        List<KeyboardRow> keyboard = new ArrayList<>();
-
-        KeyboardRow firstRow = new KeyboardRow();
-        firstRow.add("near_lesson");
-        firstRow.add("tomorrow");
-
-        KeyboardRow secondRow = new KeyboardRow();
-        secondRow.add("day");
-        secondRow.add("all");
-
-        keyboard.add(firstRow);
-        keyboard.add(secondRow);
-
-        markup.setKeyboard(keyboard);
-        markup.setResizeKeyboard(true);
-        return markup;
     }
 }

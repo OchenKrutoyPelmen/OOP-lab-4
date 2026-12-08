@@ -1,4 +1,4 @@
-package ru.etu.schedulebot;
+package ru.etu.schedulebot.utils;
 
 import java.time.DayOfWeek;
 

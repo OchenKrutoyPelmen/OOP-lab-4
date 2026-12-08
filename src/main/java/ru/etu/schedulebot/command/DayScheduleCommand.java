@@ -2,7 +2,7 @@ package ru.etu.schedulebot.command;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
-import ru.etu.schedulebot.DayUtils;
+import ru.etu.schedulebot.utils.DayUtils;
 import ru.etu.schedulebot.model.Lesson;
 import ru.etu.schedulebot.service.ScheduleService;
 
