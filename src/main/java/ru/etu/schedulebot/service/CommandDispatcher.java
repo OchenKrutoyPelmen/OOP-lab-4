@@ -4,11 +4,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import ru.etu.schedulebot.command.*;
 
-import java.time.DayOfWeek;
-import java.util.List;
 import java.util.Locale;
 
-@Service
 @RequiredArgsConstructor
 public class CommandDispatcher {
 
@@ -24,39 +21,36 @@ public class CommandDispatcher {
         try {
             return switch (command) {
                 case "/start" -> "Привет! Я бот расписания ЛЭТИ.\n" +
-                        "Доступные команды:\n" +
-                        "near_lesson <номер_группы>\n" +
-                        "day <monday|...|sunday> <even|odd> <номер_группы>\n" +
-                        "tomorrow <номер_группы>\n" +
-                        "all <even|odd> <номер_группы>";
+                        "Выберите команду на клавиатуре или введите её вручную.\n" +
+                        "Не забудьте указать номер группы!\n\n" +
+                        "Примеры:\n" +
+                        "near_lesson 5352\n" +
+                        "day monday even 5352\n" +
+                        "tomorrow 5352\n" +
+                        "all odd 5352";
+
                 case "near_lesson" -> {
-                    requireArgs(parts, 2);
+                    if (parts.length < 2) yield "Пожалуйста, допишите номер группы. Пример: near_lesson 5352";
                     yield nearLesson.execute(parts[1]);
                 }
                 case "day" -> {
-                    requireArgs(parts, 4);
+                    if (parts.length < 4) yield "Пожалуйста, укажите день, четность и группу. Пример: day monday even 5352";
                     yield daySchedule.execute(parts[1], parts[2], parts[3]);
                 }
                 case "tomorrow" -> {
-                    requireArgs(parts, 2);
+                    if (parts.length < 2) yield "Пожалуйста, допишите номер группы. Пример: tomorrow 5352";
                     yield tomorrow.execute(parts[1]);
                 }
                 case "all" -> {
-                    requireArgs(parts, 3);
+                    if (parts.length < 3) yield "Пожалуйста, укажите четность и группу. Пример: all odd 5352";
                     yield weekSchedule.execute(parts[1], parts[2]);
                 }
                 default -> "Неизвестная команда. Напишите /start для списка команд.";
             };
         } catch (IllegalArgumentException e) {
-            return "Ошибка: " + e.getMessage();
+            return "Ошибка ввода: " + e.getMessage();
         } catch (Exception e) {
-            return "Не удалось получить расписание. Попробуйте позже.";
-        }
-    }
-
-    private void requireArgs(String[] parts, int expected) {
-        if (parts.length < expected) {
-            throw new IllegalArgumentException("Недостаточно аргументов.");
+            return "Произошла ошибка при получении расписания.";
         }
     }
 }

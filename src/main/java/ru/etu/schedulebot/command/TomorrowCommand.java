@@ -2,6 +2,7 @@ package ru.etu.schedulebot.command;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
+import ru.etu.schedulebot.DayUtils;
 import ru.etu.schedulebot.model.Lesson;
 import ru.etu.schedulebot.service.ScheduleService;
 
@@ -28,11 +29,12 @@ public class TomorrowCommand {
 
         List<Lesson> lessons = scheduleService.getLessonsByDay(group, dayOfWeek, weekType);
 
+        String dayName = DayUtils.getRussianDay(dayOfWeek);
         if (lessons.isEmpty()) {
-            return "На " + tomorrow + " (" + getRussianDay(dayOfWeek) + ", " + (weekType.equals("even") ? "четная" : "нечетная") + " неделя) занятий нет.";
+            return "На " + tomorrow + " (" + dayName + ", " + (weekType.equals("even") ? "четная" : "нечетная") + " неделя) занятий нет.";
         }
 
-        StringBuilder sb = new StringBuilder("Расписание на " + tomorrow + " (" + getRussianDay(dayOfWeek) + ", " + (weekType.equals("even") ? "четная" : "нечетная") + " неделя):\n\n");
+        StringBuilder sb = new StringBuilder("Расписание на " + tomorrow + " (" + dayName + ", " + (weekType.equals("even") ? "четная" : "нечетная") + " неделя):\n\n");
         for (Lesson l : lessons) {
             sb.append(l.getTime()).append(" — ").append(l.getSubject());
             if (l.getLocation() != null && !l.getLocation().isEmpty()) {
@@ -41,17 +43,5 @@ public class TomorrowCommand {
             sb.append("\n");
         }
         return sb.toString();
-    }
-
-    private String getRussianDay(DayOfWeek day) {
-        return switch (day) {
-            case MONDAY -> "Понедельник";
-            case TUESDAY -> "Вторник";
-            case WEDNESDAY -> "Среда";
-            case THURSDAY -> "Четверг";
-            case FRIDAY -> "Пятница";
-            case SATURDAY -> "Суббота";
-            case SUNDAY -> "Воскресенье";
-        };
     }
 }

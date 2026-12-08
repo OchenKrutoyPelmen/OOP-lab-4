@@ -2,6 +2,7 @@ package ru.etu.schedulebot.command;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
+import ru.etu.schedulebot.DayUtils;
 import ru.etu.schedulebot.model.Lesson;
 import ru.etu.schedulebot.service.ScheduleService;
 
@@ -35,7 +36,8 @@ public class WeekScheduleCommand {
             List<Lesson> dayLessons = byDay.getOrDefault(day, List.of());
             if (dayLessons.isEmpty()) continue;
 
-            sb.append(getRussianDay(day)).append(":\n");
+            String dayName = DayUtils.getRussianDay(day);
+            sb.append(dayName).append(":\n");
             for (Lesson l : dayLessons) {
                 sb.append("  ").append(l.getTime()).append(" — ").append(l.getSubject());
                 if (l.getLocation() != null && !l.getLocation().isEmpty()) {
@@ -46,17 +48,5 @@ public class WeekScheduleCommand {
             sb.append("\n");
         }
         return sb.toString();
-    }
-
-    private String getRussianDay(DayOfWeek day) {
-        return switch (day) {
-            case MONDAY -> "Понедельник";
-            case TUESDAY -> "Вторник";
-            case WEDNESDAY -> "Среда";
-            case THURSDAY -> "Четверг";
-            case FRIDAY -> "Пятница";
-            case SATURDAY -> "Суббота";
-            case SUNDAY -> "Воскресенье";
-        };
     }
 }
